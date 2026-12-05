@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BKMYBS CSV Mizan Düzeltme ve Denklik Aracı (v2.0)</title>
+  <style>
+    :root {
+      --bg-page: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --navy-primary: #1E40AF;
+      --navy-hover: #1E3A8A;
+      --navy-soft: #EFF6FF;
+      --navy-border: #BFDBFE;
+
+      --green-text: #15803D;
+      --green-bg: #F0FDF4;
+      --green-border: #BBF7D0;
+      --green-badge: #DCFCE7;
+
+      --blue-text: #0369A1;
+      --blue-bg: #F0F9FF;
+      --blue-border: #BAE6FD;
+
+      --red-text: #B91C1C;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --red-badge: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 48px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    .app-header {
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .version-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-primary);
+      background-color: var(--navy-soft);
+      border: 1px solid var(--navy-border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .screen {
+      display: none;
+      padding: 28px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .notice-box {
+      background-color: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      border-left: 4px solid var(--blue-text);
+      border-radius: 8px;
+      padding: 16px 18px;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .notice-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--blue-text);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border-strong);
+      background-color: #FAFBFC;
+      border-radius: 10px;
+      padding: 48px 24px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--navy-primary);
+      background-color: #F8FAFF;
+    }
+
+    .btn-primary {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+      box-shadow: 0 1px 3px rgba(30, 64, 175, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #F8FAFC;
+      border-color: #94A3B8;
+    }
+
+    .btn-danger {
+      background-color: var(--red-text);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-danger:hover {
+      background-color: #991B1B;
+    }
+
+    .upload-hint {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .upload-subhint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-card {
+      border: 1px solid var(--border-subtle);
+      background-color: #FAFBFC;
+      border-radius: 10px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    .progress-file {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .progress-status {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 520px;
+      height: 10px;
+      background-color: #E2E8F0;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background-color: var(--navy-primary);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .progress-percent {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reject-card {
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red-text);
+      border-radius: 10px;
+      padding: 28px;
+    }
+
+    .reject-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--red-text);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .reject-main-msg {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+
+    .reject-sub-msg {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .meta-strip {
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meta-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .meta-info strong {
+      color: var(--text-primary);
+    }
+
+    .meta-divider {
+      color: var(--border-strong);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .kpi-card.balanced {
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kpi-card.balanced .kpi-value {
+      color: var(--green-text);
+    }
+
+    .status-pill-ok {
+      font-size: 11px;
+      font-weight: 700;
+      background-color: var(--green-badge);
+      color: var(--green-text);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--green-border);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .panel-green {
+      background-color: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .panel-blue {
+      background-color: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .panel-title-green {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--green-text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--green-border);
+    }
+
+    .panel-title-blue {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--blue-text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--blue-border);
+    }
+
+    .stat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .stat-name {
+      color: var(--text-secondary);
+    }
+
+    .stat-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* ÇIKTI VE İNDİRME BÖLÜMÜ */
+    .export-box {
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .btn-download-main {
+      width: 100%;
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 16px 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: background-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+      box-shadow: 0 3px 10px rgba(30, 64, 175, 0.24);
+      text-align: left;
+    }
+
+    .btn-download-main:hover {
+      background-color: var(--navy-hover);
+      box-shadow: 0 5px 14px rgba(30, 64, 175, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn-download-main:active {
+      transform: translateY(0);
+    }
+
+    .btn-main-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-main-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-main-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    .btn-main-sub {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 2px;
+    }
+
+    .rec-tag {
+      background-color: #FFFFFF;
+      color: var(--navy-primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .alt-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .alt-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .alt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .alt-btn {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .alt-btn:hover {
+      border-color: var(--navy-primary);
+      background-color: var(--navy-soft);
+      box-shadow: 0 3px 8px rgba(30, 64, 175, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .alt-btn:active {
+      transform: translateY(0);
+    }
+
+    .alt-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .alt-btn-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background-color: var(--navy-soft);
+      color: var(--navy-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .alt-btn:hover .alt-btn-icon {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
+    .alt-btn-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .alt-btn-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .alt-btn:hover .alt-btn-title {
+      color: var(--navy-primary);
+    }
+
+    .alt-btn-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .alt-btn-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-primary);
+      background-color: var(--navy-soft);
+      border: 1px solid var(--navy-border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .alt-btn:hover .alt-btn-badge {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      border-color: var(--navy-primary);
+    }
+
+    .error-banner {
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red-text);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .error-banner-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--red-text);
+      margin-bottom: 4px;
+    }
+
+    .error-banner-desc {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .error-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .error-kpi-item {
+      background-color: #FFFFFF;
+      border: 1px solid var(--red-border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .error-kpi-item strong {
+      color: var(--red-text);
+      font-variant-numeric: tabular-nums;
+      margin-left: 6px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background-color: #FFFFFF;
+    }
+
+    thead th {
+      background-color: #F8FAFC;
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    thead th.num, tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #FAFBFC;
+    }
+
+    .err-type-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--red-text);
+      background-color: var(--red-bg);
+      border: 1px solid var(--red-border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .table-limit-note {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 9px 14px;
+      margin-bottom: 20px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      max-width: 440px;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .kpi-grid, .summary-grid, .alt-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-download-main {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .app-header {
+        padding: 16px 20px;
+      }
+      .screen {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <h1 class="app-title">BKMYBS CSV Mizan Düzeltme ve Denklik Aracı</h1>
+      <span class="version-badge">v2.0</span>
+    </header>
+
+    <!-- 1. EKRAN: AÇILIŞ VE DOSYA YÜKLEME -->
+    <section id="screen-start" class="screen active">
+      <div class="notice-box">
+        <div class="notice-icon">i</div>
+        <div>
+          CSV dosyanız BKMYBS aktarım düzenine uygun olması gerekir. Yalnızca standart muhasebe yazılımı dışa aktarım düzenine sahip dosyalar işleme alınır; farklı veya bozuk sütun dizilimine sahip dosyalar güvenlik gereği işlenmez.
+        </div>
+      </div>
+
+      <div class="upload-zone" id="dropZone">
+        <input type="file" id="hiddenFileInput" accept=".csv" style="display:none;">
+        <button type="button" class="btn-primary" id="btnSelectFile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Dosya Seç</span>
+        </button>
+        <p class="upload-hint">veya mizan CSV dosyanızı bu alanın üzerine sürükleyin</p>
+        <p class="upload-subhint">Desteklenen biçim: Yalnızca .csv uzantılı mizan ve yevmiye dökümleri</p>
+      </div>
+    </section>
+
+    <!-- 2. EKRAN: İŞLEM İLERLEYİŞİ -->
+    <section id="screen-progress" class="screen">
+      <div class="progress-card">
+        <div class="progress-file" id="progFileName">Dosya hazırlanıyor...</div>
+        <div class="progress-status" id="progStatusText">Dosya düzeni ve yevmiye kayıtları denetleniyor...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progFillBar"></div>
+        </div>
+        <div class="progress-percent" id="progPercentText">%0</div>
+      </div>
+    </section>
+
+    <!-- 3. EKRAN: YAPISAL UYUMSUZLUK (ERKEN RET) -->
+    <section id="screen-reject" class="screen">
+      <div class="reject-card">
+        <div class="reject-header">
+          <span id="rejectTitle">Dosya Düzeni Uyumsuzluğu</span>
+        </div>
+        <p class="reject-main-msg" id="rejectMainMsg">
+          CSV dosyanız BKMYBS aktarım düzenine uygun olması gerekir; yüklenilen dosya sütun ve veri sıralamasına uygun değildir.
+        </p>
+        <p class="reject-sub-msg" id="rejectSubMsg">
+          Lütfen muhasebe yazılımınız üzerinden standart düzende yeniden CSV dökümü alınız.
+        </p>
+        <button type="button" class="btn-secondary" id="btnRejectReset">
+          Yeni Dosya Seç
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. EKRAN: TAM BAŞARI VE DENKLİK SAĞLANDI -->
+    <section id="screen-success" class="screen">
+      <div class="meta-strip">
+        <div class="meta-info">
+          <span>Kaynak Dosya: <strong id="metaFileName">-</strong> (<span id="metaFileSize">-</span>)</span>
+          <span class="meta-divider">|</span>
+          <span>Düzen: <strong id="metaSchemaInfo">-</strong></span>
+        </div>
+        <button type="button" class="btn-secondary" id="btnSuccessReset">
+          Yeni Dosya Seç
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Toplam Mizan Borç</div>
+          <div class="kpi-value" id="kpiTotalBorc">0,00 TL</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Toplam Mizan Alacak</div>
+          <div class="kpi-value" id="kpiTotalAlacak">0,00 TL</div>
+        </div>
+        <div class="kpi-card balanced">
+          <div class="kpi-label">Genel Mizan Fark</div>
+          <div class="kpi-value">
+            <span>0,00 TL</span>
+            <span class="status-pill-ok">DENK</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="panel-green">
+          <div class="panel-title-green">1. Düzeltilen Kayıtlar</div>
+          <ul class="stat-list">
+            <li class="stat-item">
+              <span class="stat-name">Dönüştürülen Tutar (Ondalık Virgül)</span>
+              <span class="stat-val" id="statAmountCount">0 hücre</span>
+            </li>
+            <li class="stat-item">
+              <span class="stat-name">Normalleştirilen Tarih (GG.AA.YYYY)</span>
+              <span class="stat-val" id="statDateCount">0 hücre</span>
+            </li>
+            <li class="stat-item">
+              <span class="stat-name">Birleştirilen Kırık Satır</span>
+              <span class="stat-val" id="statMergedCount">0 adet</span>
+            </li>
+            <li class="stat-item">
+              <span class="stat-name">Temizlenen Zararlı Karakter</span>
+              <span class="stat-val" id="statCleanCharCount">0 adet</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel-blue">
+          <div class="panel-title-blue">2. Yapılan Denetimler</div>
+          <ul class="stat-list">
+            <li class="stat-item">
+              <span class="stat-name">Denetim Kapsamı</span>
+              <span class="stat-val">Fiş Denkliği, Tarih ve Düzen</span>
+            </li>
+            <li class="stat-item">
+              <span class="stat-name">Taranan Yevmiye Fişi</span>
+              <span class="stat-val" id="statVoucherCount">0 adet</span>
+            </li>
+            <li class="stat-item">
+              <span class="stat-name">Hatalı Fiş Sayısı</span>
+              <span class="stat-val">0 adet</span>
+            </li>
+            <li class="stat-item">
+              <span class="stat-name">Yevmiye ve Mizan Denkliği</span>
+              <span class="stat-val">Sağlandı</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="export-box">
+        <button type="button" class="btn-download-main" id="btnExportRecommended">
+          <span class="btn-main-left">
+            <span class="btn-main-icon-wrap" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+            <span>
+              <span class="btn-main-title">Düzeltilen Dosyayı İndir</span>
+              <span class="btn-main-sub">BKMYBS Standart CSV (; Noktalı Virgül + Tırnaksız)</span>
+            </span>
+          </span>
+          <span class="rec-tag">Önerilen Standart</span>
+        </button>
+
+        <div class="alt-section">
+          <div class="alt-label">Düzeltilen Dosyayı Diğer Çıktı Biçimleri ile indirebilirsiniz:</div>
+          <div class="alt-grid">
+            <button type="button" class="alt-btn" id="btnExportSource">
+              <span class="alt-btn-left">
+                <span class="alt-btn-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                <span class="alt-btn-text">
+                  <span class="alt-btn-title">Kaynak Formatı Koru</span>
+                  <span class="alt-btn-sub">Orijinal ayraç ve tırnak yapısı</span>
+                </span>
+              </span>
+              <span class="alt-btn-badge">CSV İndir</span>
+            </button>
+
+            <button type="button" class="alt-btn" id="btnExportPipe">
+              <span class="alt-btn-left">
+                <span class="alt-btn-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                <span class="alt-btn-text">
+                  <span class="alt-btn-title">Dikey Çizgi (|) + Tırnaksız</span>
+                  <span class="alt-btn-sub">Pipe ayraçlı, tırnaksız çıktı</span>
+                </span>
+              </span>
+              <span class="alt-btn-badge">CSV İndir</span>
+            </button>
+
+            <button type="button" class="alt-btn" id="btnExportTab">
+              <span class="alt-btn-left">
+                <span class="alt-btn-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                <span class="alt-btn-text">
+                  <span class="alt-btn-title">Sekme (Tab) + Tırnaksız</span>
+                  <span class="alt-btn-sub">Tab ayraçlı, tırnaksız çıktı</span>
+                </span>
+              </span>
+              <span class="alt-btn-badge">CSV İndir</span>
+            </button>
+
+            <button type="button" class="alt-btn" id="btnExportNoQuote">
+              <span class="alt-btn-left">
+                <span class="alt-btn-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </span>
+                <span class="alt-btn-text">
+                  <span class="alt-btn-title">Mevcut Ayraç + Tırnaksız</span>
+                  <span class="alt-btn-sub">Kaynak ayraçlı, tırnaklar temiz</span>
+                </span>
+              </span>
+              <span class="alt-btn-badge">CSV İndir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EKRAN: YEVMİYE HATASI TESPİT EDİLDİ (İLK 15 KAYIT SINIRLI) -->
+    <section id="screen-error" class="screen">
+      <div class="error-banner">
+        <div class="error-banner-title">Yevmiye Denklik ve Veri Uyumsuzluğu Tespit Edildi</div>
+        <div class="error-banner-desc">
+          Hatalı kayıtlar BKMYBS tarafından kabul edilmeyeceği için CSV çıktısı oluşturulmadı. Aşağıdaki yevmiye kayıtlarını muhasebe yazılımınız üzerinden kontrol edip düzelttikten sonra yeniden döküm alınız.
+        </div>
+      </div>
+
+      <div class="error-kpis">
+        <div class="error-kpi-item">Hatalı Yevmiye Fişi: <strong id="errVoucherCount">0 adet</strong></div>
+        <div class="error-kpi-item">Hatalı Fiş Net Farkı: <strong id="errVoucherNetDiff">0,00 TL</strong></div>
+        <div class="error-kpi-item">Genel Mizan Farkı: <strong id="errGeneralDiff">0,00 TL</strong></div>
+      </div>
+
+      <div class="table-wrap" id="errorTableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Yevmiye No</th>
+              <th>Tarih</th>
+              <th class="num">Borç (TL)</th>
+              <th class="num">Alacak (TL)</th>
+              <th class="num">Fark (TL)</th>
+              <th>Tespit Edilen Durum</th>
+            </tr>
+          </thead>
+          <tbody id="errorTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-limit-note" id="errorLimitNote"></div>
+
+      <div class="action-row">
+        <button type="button" class="btn-danger" id="btnDownloadErrorReport">
+          Hata Raporunu İndir
+        </button>
+        <button type="button" class="btn-secondary" id="btnErrorReset">
+          Yeni Dosya Seç
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MAX_VISIBLE_ERRORS = 15;
+      const trIntFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+
+      let appState = null;
+      let toastTimer = null;
+
+      function switchScreen(screenId) {
+        document.querySelectorAll(".screen").forEach((el) => {
+          el.classList.toggle("active", el.id === screenId);
+        });
+      }
+
+      function showToast(message) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function formatInt(n) {
+        return trIntFmt.format(n);
+      }
+
+      function formatFileSize(bytes) {
+        if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2).replace(".", ",") + " GB";
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(2).replace(".", ",") + " MB";
+        if (bytes >= 1024) return (bytes / 1024).toFixed(2).replace(".", ",") + " KB";
+        return bytes + " Bayt";
+      }
+
+      // Kuruş bazlı BigInt tutar biçimlendirme (Örn: 143475198408n -> "1.434.751.984,08")
+      function formatKurusTL(kurusBigInt) {
+        const negative = kurusBigInt < 0n;
+        const absVal = negative ? -kurusBigInt : kurusBigInt;
+        const wholePart = absVal / 100n;
+        const fracPart = (absVal % 100n).toString().padStart(2, "0");
+        const wholeStr = wholePart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return (negative ? "-" : "") + wholeStr + "," + fracPart;
+      }
+
+      // Kanonik CSV tutar biçimi: binlik ayraçsız, ondalık virgüllü ("309474,34")
+      function formatCanonicalKurus(kurusBigInt) {
+        const negative = kurusBigInt < 0n;
+        const absVal = negative ? -kurusBigInt : kurusBigInt;
+        const wholePart = absVal / 100n;
+        const fracPart = (absVal % 100n).toString().padStart(2, "0");
+        return (negative ? "-" : "") + wholePart.toString() + "," + fracPart;
+      }
+
+      function sanitizeInvisibleChars(text, stats) {
+        if (!text) return "";
+        const cleaned = text
+          .replace(/\u0000/g, "")
+          .replace(/\u00A0/g, " ")
+          .replace(/[\u200B\u200C\u200D\uFEFF]/g, "");
+        if (cleaned !== text && stats) {
+          stats.cleanedChars++;
+        }
+        return cleaned;
+      }
+
+      function splitCsvLinePreserve(line, delimiter) {
+        const list = [];
+        let buf = "";
+        let quoteChar = "";
+        const len = line.length;
+
+        for (let i = 0; i < len; i++) {
+          const ch = line[i];
+          if (quoteChar === "") {
+            if (ch === '"') {
+              quoteChar = '"';
+              buf += ch;
+            } else if (ch === "'" && (i === 0 || line[i - 1] === delimiter)) {
+              quoteChar = "'";
+              buf += ch;
+            } else if (ch === delimiter) {
+              list.push(buf);
+              buf = "";
+            } else {
+              buf += ch;
+            }
+          } else {
+            buf += ch;
+            if (ch === quoteChar) {
+              if (quoteChar === '"') {
+                if (i + 1 < len && line[i + 1] === '"') {
+                  i++;
+                  buf += line[i];
+                } else {
+                  quoteChar = "";
+                }
+              } else {
+                if (i + 1 === len || line[i + 1] === delimiter) {
+                  quoteChar = "";
+                }
+              }
+            }
+          }
+        }
+        list.push(buf);
+        return list;
+      }
+
+      function removeExcessQuotes(cellText) {
+        if (!cellText) return "";
+        let clean = cellText.replace(/"/g, "");
+        while (clean.indexOf("''") !== -1) {
+          clean = clean.replace(/''/g, "");
+        }
+        const trimmed = clean.trim();
+        if (trimmed.startsWith("'") || trimmed.endsWith("'")) {
+          clean = trimmed.replace(/^'+|'+$/g, "");
+        }
+        if (clean.indexOf("'") !== -1) {
+          clean = clean.replace(/(?<![\p{L}\p{N}])'|'(?![\p{L}\p{N}])/gu, "");
+        }
+        return clean;
+      }
+
+      function stripOuterQuotes(cellText) {
+        if (!cellText) return "";
+        return cellText.trim().replace(/^["']+|["']+$/g, "").trim();
+      }
+
+      function normalizeHeaderToken(text) {
+        if (!text) return "";
+        return stripOuterQuotes(text)
+          .toLowerCase()
+          .replace(/\u00e7/g, "c")
+          .replace(/\u011f/g, "g")
+          .replace(/\u0131/g, "i")
+          .replace(/\u00f6/g, "o")
+          .replace(/\u015f/g, "s")
+          .replace(/\u00fc/g, "u");
+      }
+
+      function isSummaryFooterRow(cells) {
+        if (!cells || cells.length === 0) return false;
+        const limit = Math.min(6, cells.length);
+        for (let i = 0; i < limit; i++) {
+          const tok = normalizeHeaderToken(cells[i]);
+          if (/^(genel\s+toplam|sayfa\s+toplami|toplam|yekun|nakli\s+yekun|ara\s+toplam)$/.test(tok)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function isRecordAnchor(firstCell) {
+        if (!firstCell || !firstCell.trim()) return false;
+        const tok = stripOuterQuotes(firstCell);
+        if (/^\d{4}$/.test(tok)) return true;
+        if (/^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}(\s+\d{1,2}:\d{2}(:\d{2})?)?$/.test(tok)) return true;
+        return false;
+      }
+
+      function tryParseCanonicalKurus(cellText) {
+        if (cellText === null || cellText === undefined) {
+          return { ok: false, kurus: 0n, hadDecimal: false };
+        }
+        const raw = stripOuterQuotes(cellText);
+        if (raw.length === 0) {
+          return { ok: true, kurus: 0n, hadDecimal: false };
+        }
+        if (/^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}/.test(raw)) {
+          return { ok: false, kurus: 0n, hadDecimal: false };
+        }
+        if (/^\d{3}([./-]\d+){2,}$/.test(raw)) {
+          return { ok: false, kurus: 0n, hadDecimal: false };
+        }
+
+        let sign = 1n;
+        let body = raw;
+        if (body.startsWith("+") || body.startsWith("-")) {
+          if (body.startsWith("-")) sign = -1n;
+          body = body.slice(1).trim();
+        }
+        if (body.length === 0) {
+          return { ok: false, kurus: 0n, hadDecimal: false };
+        }
+
+        const lastDot = body.lastIndexOf(".");
+        const lastComma = body.lastIndexOf(",");
+        let hadDecimal = false;
+        let norm = "";
+
+        if (lastDot >= 0 && lastComma >= 0) {
+          hadDecimal = true;
+          if (lastComma > lastDot) {
+            norm = body.replace(/\./g, "").replace(",", ".");
+          } else {
+            norm = body.replace(/,/g, "");
+          }
+        } else if (lastComma >= 0) {
+          const parts = body.split(",");
+          if (parts.length === 2 && parts[1].length !== 3) {
+            hadDecimal = true;
+            norm = body.replace(",", ".");
+          } else if (parts.length > 2) {
+            norm = body.replace(/,/g, "");
+          } else {
+            hadDecimal = true;
+            norm = body.replace(",", ".");
+          }
+        } else if (lastDot >= 0) {
+          const parts = body.split(".");
+          if (parts.length === 2) {
+            hadDecimal = true;
+            norm = body;
+          } else if (parts.length > 2) {
+            norm = body.replace(/\./g, "");
+          } else {
+            norm = body;
+          }
+        } else {
+          norm = body;
+        }
+
+        if (!/^\d+(\.\d+)?$/.test(norm)) {
+          return { ok: false, kurus: 0n, hadDecimal: false };
+        }
+
+        const segs = norm.split(".");
+        const intPart = BigInt(segs[0]);
+        let fracDigits = segs.length > 1 ? segs[1] : "";
+        let fracVal = 0n;
+
+        if (fracDigits.length === 0) {
+          fracVal = 0n;
+        } else if (fracDigits.length === 1) {
+          fracVal = BigInt(fracDigits) * 10n;
+        } else if (fracDigits.length === 2) {
+          fracVal = BigInt(fracDigits);
+        } else {
+          fracVal = BigInt(fracDigits.slice(0, 2));
+          if (fracDigits.charCodeAt(2) >= 53) {
+            fracVal += 1n;
+          }
+        }
+
+        const totalKurus = sign * (intPart * 100n + fracVal);
+        return { ok: true, kurus: totalKurus, hadDecimal: hadDecimal };
+      }
+
+      function normalizeAccountingDate(cellText) {
+        if (!cellText || !cellText.trim()) {
+          return { changed: false, text: cellText || "", invalid: false };
+        }
+
+        let quotePrefix = "";
+        let quoteSuffix = "";
+        let raw = cellText.trim();
+        if (raw.startsWith('"') && raw.endsWith('"') && raw.length >= 2) {
+          quotePrefix = '"';
+          quoteSuffix = '"';
+          raw = raw.slice(1, -1).trim();
+        }
+        if (raw.length === 0) {
+          return { changed: false, text: cellText, invalid: false };
+        }
+
+        const datePart = raw.split(/\s+/)[0];
+        let year = 0, month = 0, day = 0;
+        let m = null;
+
+        if ((m = datePart.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/))) {
+          year = parseInt(m[1], 10);
+          month = parseInt(m[2], 10);
+          day = parseInt(m[3], 10);
+        } else if ((m = datePart.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/))) {
+          const p1 = parseInt(m[1], 10);
+          const p2 = parseInt(m[2], 10);
+          const yRaw = parseInt(m[3], 10);
+          year = yRaw < 100 ? 2000 + yRaw : yRaw;
+          if (p2 > 12 && p1 <= 12) {
+            month = p1;
+            day = p2;
+          } else {
+            day = p1;
+            month = p2;
+          }
+        } else if ((m = datePart.match(/^(\d{4})(\d{2})(\d{2})$/))) {
+          year = parseInt(m[1], 10);
+          month = parseInt(m[2], 10);
+          day = parseInt(m[3], 10);
+        } else {
+          return { changed: false, text: cellText, invalid: true };
+        }
+
+        if (year < 1990 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) {
+          return { changed: false, text: cellText, invalid: true };
+        }
+
+        const dt = new Date(Date.UTC(year, month - 1, day));
+        if (
+          dt.getUTCFullYear() !== year ||
+          dt.getUTCMonth() !== month - 1 ||
+          dt.getUTCDate() !== day
+        ) {
+          return { changed: false, text: cellText, invalid: true };
+        }
+
+        const formatted =
+          String(day).padStart(2, "0") + "." +
+          String(month).padStart(2, "0") + "." +
+          String(year).padStart(4, "0");
+        const outText = quotePrefix + formatted + quoteSuffix;
+        return {
+          changed: outText !== cellText,
+          text: outText,
+          invalid: false
+        };
+      }
+
+      function detectBkmybsSchema(firstLine) {
+        const candidates = [
+          { char: "|", label: "Dikey Çizgi (|)" },
+          { char: ";", label: "Noktalı Virgül (;)" },
+          { char: "\t", label: "Sekme (Tab)" },
+          { char: ",", label: "Virgül (,)" }
+        ];
+
+        for (const d of candidates) {
+          const r0 = splitCsvLinePreserve(firstLine, d.char);
+          if (r0.length < 5) continue;
+
+          // Durum A: Başlıklı BKMYBS şeması
+          let hTarih = -1, hYev = -1, hHesap = -1, hBorc = -1, hAlacak = -1;
+          for (let c = 0; c < r0.length; c++) {
+            const tok = normalizeHeaderToken(r0[c]);
+            if (hTarih < 0 && (tok === "tarih" || /tarih/.test(tok))) hTarih = c;
+            else if (hYev < 0 && (/yevmiye/.test(tok) || /^fis(\s*no)?$/.test(tok) || /madde\s*no/.test(tok))) hYev = c;
+            else if (hHesap < 0 && (/hesap\s*kod/.test(tok) || tok === "hesap")) hHesap = c;
+            else if (hBorc < 0 && (tok === "borc" || /^borc\b/.test(tok) || /borc\s*tutar/.test(tok))) hBorc = c;
+            else if (hAlacak < 0 && (tok === "alacak" || /^alacak\b/.test(tok) || /alacak\s*tutar/.test(tok))) hAlacak = c;
+          }
+
+          if (hBorc >= 0 && hAlacak >= 0 && (hYev >= 0 || hHesap >= 0)) {
+            return {
+              valid: true,
+              delimChar: d.char,
+              delimLabel: d.label,
+              expectedCols: r0.length,
+              hasHeader: true,
+              tarihCol: hTarih,
+              yevmiyeCol: hYev,
+              hesapCol: hHesap,
+              borcCol: hBorc,
+              alacakCol: hAlacak,
+              schemaLabel: "BKMYBS Başlıklı Standart Şema"
+            };
+          }
+
+          // Durum B: Standart BKMYBS 40 Sütunlu Sabit Döküm Formatı
+          if (r0.length === 40) {
+            const cYil = stripOuterQuotes(r0[0]);
+            const cTarih = stripOuterQuotes(r0[5]).split(/\s+/)[0];
+            const cYev = stripOuterQuotes(r0[6]);
+            const cHesap = stripOuterQuotes(r0[8]);
+            const pB = tryParseCanonicalKurus(r0[26]);
+            const pA = tryParseCanonicalKurus(r0[27]);
+
+            if (
+              /^\d{4}$/.test(cYil) &&
+              /^(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})$/.test(cTarih) &&
+              /^[A-Za-z0-9\-/]{1,20}$/.test(cYev) &&
+              /^[1-9]\d{2}([.\-\s]\d{1,4})*$/.test(cHesap) &&
+              pB.ok &&
+              pA.ok
+            ) {
+              return {
+                valid: true,
+                delimChar: d.char,
+                delimLabel: d.label,
+                expectedCols: 40,
+                hasHeader: false,
+                tarihCol: 5,
+                yevmiyeCol: 6,
+                hesapCol: 8,
+                borcCol: 26,
+                alacakCol: 27,
+                schemaLabel: "BKMYBS 40 Sütunlu Sabit Düzen"
+              };
+            }
+          }
+        }
+
+        return { valid: false };
+      }
+
+      function showStructuralReject(customTitle, customMain, customSub) {
+        document.getElementById("rejectTitle").textContent =
+          customTitle || "Dosya Düzeni Uyumsuzluğu";
+        document.getElementById("rejectMainMsg").textContent =
+          customMain || "CSV dosyanız BKMYBS aktarım düzenine uygun olması gerekir; yüklenilen dosya sütun ve veri sıralamasına uygun değildir.";
+        document.getElementById("rejectSubMsg").textContent =
+          customSub || "Lütfen muhasebe yazılımınız üzerinden standart düzende yeniden CSV dökümü alınız.";
+        switchScreen("screen-reject");
+      }
+
+      function updateProgress(percent, statusText) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        document.getElementById("progFillBar").style.width = clamped + "%";
+        document.getElementById("progPercentText").textContent = "%" + clamped;
+        if (statusText) {
+          document.getElementById("progStatusText").textContent = statusText;
+        }
+      }
+
+      async function processCsvFile(file) {
+        appState = null;
+
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".csv")) {
+          showStructuralReject(
+            "Geçersiz Dosya Biçimi",
+            "CSV dosyanız BKMYBS aktarım düzenine uygun olması gerekir; yalnızca .csv uzantılı mizan ve yevmiye dosyaları işleme alınır.",
+            "Lütfen muhasebe yazılımınız üzerinden CSV biçiminde döküm alarak tekrar deneyiniz."
+          );
+          return;
+        }
+
+        if (file.size === 0) {
+          showStructuralReject(
+            "Boş Dosya Uyarısı",
+            "CSV dosyanız BKMYBS aktarım düzenine uygun olması gerekir; seçilen dosya içerisinde işlenecek kayıt bulunmamaktadır.",
+            "Lütfen muhasebe yazılımınız üzerinden dolu bir mizan veya yevmiye CSV dökümü alınız."
+          );
+          return;
+        }
+
+        const fileSizeLabel = formatFileSize(file.size);
+        document.getElementById("progFileName").textContent = `${file.name} (${fileSizeLabel})`;
+        updateProgress(2, "Dosya kodlaması ve BKMYBS aktarım düzeni doğrulanıyor...");
+        switchScreen("screen-progress");
+
+        await new Promise((r) => setTimeout(r, 16));
+
+        try {
+          // 1. Kodlama ve Satır Sonu Tespiti (İlk 64 KB)
+          const sampleLen = Math.min(65536, file.size);
+          const headBuf = await file.slice(0, sampleLen).arrayBuffer();
+          const headBytes = new Uint8Array(headBuf);
+
+          let hasCrlf = false;
+          for (let b = 0; b < headBytes.length - 1; b++) {
+            if (headBytes[b] === 13 && headBytes[b + 1] === 10) {
+              hasCrlf = true;
+              break;
+            }
+          }
+          const lineEnding = hasCrlf ? "\r\n" : "\n";
+
+          let encodingName = "utf-8";
+          let hasBom = false;
+          let encLabel = "UTF-8";
+
+          if (
+            headBytes.length >= 3 &&
+            headBytes[0] === 0xEF &&
+            headBytes[1] === 0xBB &&
+            headBytes[2] === 0xBF
+          ) {
+            encodingName = "utf-8";
+            hasBom = true;
+            encLabel = "UTF-8 (BOM)";
+          } else {
+            // Çok baytlı UTF-8 karakterinin 64 KB sınırında bölünme ihtimaline karşı son 3 baytı esnet
+            let utf8Valid = false;
+            for (let trimTail = 0; trimTail <= 3; trimTail++) {
+              if (headBytes.length - trimTail <= 0) break;
+              try {
+                const strictDecoder = new TextDecoder("utf-8", { fatal: true });
+                strictDecoder.decode(headBytes.subarray(0, headBytes.length - trimTail));
+                utf8Valid = true;
+                break;
+              } catch (_) {}
+            }
+            if (!utf8Valid) {
+              encodingName = "windows-1254";
+              encLabel = "Windows-1254";
+            }
+          }
+
+          // 2. Akışkan Okuma (ReadableStream) ile Satır Tamponu
+          const stats = {
+            convertedAmounts: 0,
+            normalizedDates: 0,
+            mergedLines: 0,
+            cleanedChars: 0
+          };
+
+          const reader = file.stream().getReader();
+          const decoder = new TextDecoder(encodingName);
+          let bytesRead = 0;
+          let carry = "";
+          let streamDone = false;
+          const lineQueue = [];
+          let badCharDetected = false;
+
+          async function pullMoreLines() {
+            while (lineQueue.length < 16 && !streamDone) {
+              const { value, done } = await reader.read();
+              if (done) {
+                streamDone = true;
+                const tail = decoder.decode();
+                carry += tail;
+                if (carry.length > 0) {
+                  lineQueue.push(carry);
+                  carry = "";
+                }
+                break;
+              }
+              bytesRead += value.byteLength;
+              carry += decoder.decode(value, { stream: true });
+              const parts = carry.split(/\r\n|\n|\r/);
+              carry = parts.pop();
+              for (let i = 0; i < parts.length; i++) {
+                lineQueue.push(parts[i]);
+              }
+            }
+          }
+
+          await pullMoreLines();
+
+          // İlk boş olmayan satırı bul ve BKMYBS şema kapısından geçir
+          let firstNonEmptyLine = null;
+          while (true) {
+            if (lineQueue.length === 0 && !streamDone) {
+              await pullMoreLines();
+            }
+            if (lineQueue.length === 0) break;
+            const raw = sanitizeInvisibleChars(lineQueue.shift(), stats);
+            if (raw.indexOf("\uFFFD") !== -1) badCharDetected = true;
+            if (raw.trim().length > 0) {
+              firstNonEmptyLine = raw;
+              break;
+            }
+          }
+
+          if (!firstNonEmptyLine) {
+            await reader.cancel();
+            showStructuralReject();
+            return;
+          }
+
+          const schema = detectBkmybsSchema(firstNonEmptyLine);
+          if (!schema.valid) {
+            await reader.cancel();
+            showStructuralReject();
+            return;
+          }
+
+          // 3. Tek Geçişli Kırık Satır Birleştirme, Şema Koruma ve Yevmiye Denetimi
+          const headerCells = schema.hasHeader
+            ? splitCsvLinePreserve(firstNonEmptyLine, schema.delimChar)
+            : null;
+
+          const pendingRecords = [];
+          if (!schema.hasHeader) {
+            pendingRecords.push(firstNonEmptyLine);
+          }
+
+          const processedRows = [];
+          const vouchers = new Map();
+          let totalBorcKurus = 0n;
+          let totalAlacakKurus = 0n;
+          let virgulAyracUyarisi = false;
+          let chunkCounter = 0;
+
+          async function nextLogicalLine() {
+            if (pendingRecords.length > 0) {
+              return pendingRecords.shift();
+            }
+            if (lineQueue.length < 8 && !streamDone) {
+              await pullMoreLines();
+            }
+            if (lineQueue.length === 0) return null;
+
+            const rawLine = sanitizeInvisibleChars(lineQueue.shift(), stats);
+            if (rawLine.indexOf("\uFFFD") !== -1) badCharDetected = true;
+
+            if (rawLine.length === 0) {
+              return "";
+            }
+
+            const parts = splitCsvLinePreserve(rawLine, schema.delimChar);
+            if (parts.length < schema.expectedCols) {
+              let mergedText = rawLine;
+              let lookAhead = 0;
+              let didMerge = false;
+              const buffered = [];
+
+              while (lookAhead < 5) {
+                if (lineQueue.length === 0 && !streamDone) {
+                  await pullMoreLines();
+                }
+                if (lineQueue.length === 0) break;
+
+                const peekRaw = sanitizeInvisibleChars(lineQueue.shift(), stats);
+                if (peekRaw.indexOf("\uFFFD") !== -1) badCharDetected = true;
+                lookAhead++;
+                buffered.push(peekRaw);
+
+                if (peekRaw.trim().length === 0) break;
+                const nextParts = splitCsvLinePreserve(peekRaw, schema.delimChar);
+                if (nextParts.length === schema.expectedCols || isRecordAnchor(nextParts[0])) {
+                  break;
+                }
+
+                const candText = mergedText.trimEnd() + " " + peekRaw.trimStart();
+                const candParts = splitCsvLinePreserve(candText, schema.delimChar);
+                mergedText = candText;
+
+                if (candParts.length === schema.expectedCols) {
+                  didMerge = true;
+                  break;
+                }
+                if (candParts.length > schema.expectedCols) {
+                  break;
+                }
+              }
+
+              if (didMerge) {
+                stats.mergedLines++;
+                return mergedText;
+              } else {
+                for (let b = 0; b < buffered.length; b++) {
+                  pendingRecords.push(buffered[b]);
+                }
+                return rawLine;
+              }
+            }
+
+            return rawLine;
+          }
+
+          while (true) {
+            const logicalLine = await nextLogicalLine();
+            if (logicalLine === null) break;
+            if (logicalLine.trim().length === 0) continue;
+
+            const cols = splitCsvLinePreserve(logicalLine, schema.delimChar);
+            if (isSummaryFooterRow(cols)) {
+              continue;
+            }
+
+            // Yapısal sütun kayması kontrolü: BKMYBS düzeninden sapma varsa erken ret ekranına geç
+            if (cols.length !== schema.expectedCols) {
+              await reader.cancel();
+              showStructuralReject();
+              return;
+            }
+
+            // Tarih normalizasyonu
+            let rowDateText = "-";
+            let rowInvalidDate = false;
+            if (schema.tarihCol >= 0) {
+              const dateRes = normalizeAccountingDate(cols[schema.tarihCol]);
+              if (dateRes.changed) {
+                cols[schema.tarihCol] = dateRes.text;
+                stats.normalizedDates++;
+              }
+              rowInvalidDate = dateRes.invalid;
+              const cleanDate = stripOuterQuotes(cols[schema.tarihCol]);
+              rowDateText = cleanDate.length > 0 ? cleanDate : "-";
+            }
+
+            // Borç & Alacak kanonik tutar dönüşümü
+            const origBorc = cols[schema.borcCol];
+            const parsedB = tryParseCanonicalKurus(origBorc);
+            if (parsedB.ok) {
+              const rawB = stripOuterQuotes(origBorc);
+              if (rawB.length > 0 && (parsedB.hadDecimal || origBorc.indexOf(".") !== -1 || origBorc.indexOf(",") !== -1)) {
+                const canonB = formatCanonicalKurus(parsedB.kurus);
+                if (canonB !== rawB) {
+                  cols[schema.borcCol] = canonB;
+                  stats.convertedAmounts++;
+                }
+                if (schema.delimChar === "," && !cols[schema.borcCol].trim().startsWith('"')) {
+                  virgulAyracUyarisi = true;
+                }
+              }
+            }
+
+            const origAlacak = cols[schema.alacakCol];
+            const parsedA = tryParseCanonicalKurus(origAlacak);
+            if (parsedA.ok) {
+              const rawA = stripOuterQuotes(origAlacak);
+              if (rawA.length > 0 && (parsedA.hadDecimal || origAlacak.indexOf(".") !== -1 || origAlacak.indexOf(",") !== -1)) {
+                const canonA = formatCanonicalKurus(parsedA.kurus);
+                if (canonA !== rawA) {
+                  cols[schema.alacakCol] = canonA;
+                  stats.convertedAmounts++;
+                }
+                if (schema.delimChar === "," && !cols[schema.alacakCol].trim().startsWith('"')) {
+                  virgulAyracUyarisi = true;
+                }
+              }
+            }
+
+            const borcKurus = parsedB.ok ? parsedB.kurus : 0n;
+            const alacakKurus = parsedA.ok ? parsedA.kurus : 0n;
+            totalBorcKurus += borcKurus;
+            totalAlacakKurus += alacakKurus;
+
+            if (schema.yevmiyeCol >= 0) {
+              const yevNo = stripOuterQuotes(cols[schema.yevmiyeCol]) || "-";
+              let vEntry = vouchers.get(yevNo);
+              if (!vEntry) {
+                vEntry = {
+                  fisNo: yevNo,
+                  tarih: rowDateText,
+                  borcKurus: 0n,
+                  alacakKurus: 0n,
+                  invalidDate: false
+                };
+                vouchers.set(yevNo, vEntry);
+              }
+              vEntry.borcKurus += borcKurus;
+              vEntry.alacakKurus += alacakKurus;
+              if (rowInvalidDate) {
+                vEntry.invalidDate = true;
+              }
+            }
+
+            processedRows.push(cols);
+
+            chunkCounter++;
+            if ((chunkCounter & 2047) === 0) {
+              const pct = Math.min(98, 5 + (bytesRead / file.size) * 93);
+              updateProgress(pct, "Yevmiye kayıtları ve mizan denkliği denetleniyor...");
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          }
+
+          updateProgress(100, "Denetim tamamlandı.");
+          await new Promise((r) => setTimeout(r, 120));
+
+          if (processedRows.length === 0) {
+            showStructuralReject();
+            return;
+          }
+
+          // 4. Yevmiye Bazlı Denklik ve Tarih Kontrolü
+          const errorVouchers = [];
+          let errorBorcTotal = 0n;
+          let errorAlacakTotal = 0n;
+
+          for (const v of vouchers.values()) {
+            const diff = v.borcKurus - v.alacakKurus;
+            let statusLabel = null;
+            if (diff !== 0n && v.invalidDate) {
+              statusLabel = "Dengesiz Fiş + Geçersiz Tarih";
+            } else if (diff !== 0n) {
+              statusLabel = "Dengesiz Fiş";
+            } else if (v.invalidDate) {
+              statusLabel = "Geçersiz Tarih";
+            }
+
+            if (statusLabel !== null) {
+              errorBorcTotal += v.borcKurus;
+              errorAlacakTotal += v.alacakKurus;
+              errorVouchers.push({
+                fisNo: v.fisNo,
+                tarih: v.tarih,
+                borcKurus: v.borcKurus,
+                alacakKurus: v.alacakKurus,
+                diffKurus: diff,
+                status: statusLabel
+              });
+            }
+          }
+
+          const generalDiffKurus = totalBorcKurus - totalAlacakKurus;
+          const baseName = file.name.replace(/\.csv$/i, "");
+
+          appState = {
+            fileName: file.name,
+            baseName: baseName,
+            fileSizeLabel: fileSizeLabel,
+            encLabel: encLabel,
+            hasBom: hasBom,
+            lineEnding: lineEnding,
+            schema: schema,
+            headerCells: headerCells,
+            processedRows: processedRows,
+            stats: stats,
+            totalVouchers: vouchers.size,
+            totalBorcKurus: totalBorcKurus,
+            totalAlacakKurus: totalAlacakKurus,
+            generalDiffKurus: generalDiffKurus,
+            errorVouchers: errorVouchers,
+            errorBorcTotal: errorBorcTotal,
+            errorAlacakTotal: errorAlacakTotal,
+            badCharDetected: badCharDetected,
+            virgulAyracUyarisi: virgulAyracUyarisi
+          };
+
+          if (
+            errorVouchers.length > 0 ||
+            generalDiffKurus !== 0n ||
+            badCharDetected ||
+            virgulAyracUyarisi
+          ) {
+            renderErrorScreen(appState);
+          } else {
+            renderSuccessScreen(appState);
+          }
+        } catch (err) {
+          showStructuralReject(
+            "Dosya Okuma Hatası",
+            "CSV dosyanız BKMYBS aktarım düzenine uygun olması gerekir; seçilen dosya okunurken yapısal bir hata oluştu.",
+            "Lütfen dosyanın açık veya bozuk olmadığından emin olarak yeniden deneyiniz."
+          );
+        }
+      }
+
+      function renderSuccessScreen(state) {
+        document.getElementById("metaFileName").textContent = state.fileName;
+        document.getElementById("metaFileSize").textContent = state.fileSizeLabel;
+        document.getElementById("metaSchemaInfo").textContent =
+          `${state.schema.schemaLabel} (${state.encLabel})`;
+
+        document.getElementById("kpiTotalBorc").textContent =
+          formatKurusTL(state.totalBorcKurus) + " TL";
+        document.getElementById("kpiTotalAlacak").textContent =
+          formatKurusTL(state.totalAlacakKurus) + " TL";
+
+        document.getElementById("statAmountCount").textContent =
+          formatInt(state.stats.convertedAmounts) + " hücre";
+        document.getElementById("statDateCount").textContent =
+          formatInt(state.stats.normalizedDates) + " hücre";
+        document.getElementById("statMergedCount").textContent =
+          formatInt(state.stats.mergedLines) + " adet";
+        document.getElementById("statCleanCharCount").textContent =
+          formatInt(state.stats.cleanedChars) + " adet";
+        document.getElementById("statVoucherCount").textContent =
+          formatInt(state.totalVouchers) + " adet";
+
+        switchScreen("screen-success");
+      }
+
+      function renderErrorScreen(state) {
+        const netErrDiff = state.errorBorcTotal - state.errorAlacakTotal;
+        document.getElementById("errVoucherCount").textContent =
+          formatInt(state.errorVouchers.length) + " adet";
+        document.getElementById("errVoucherNetDiff").textContent =
+          formatKurusTL(netErrDiff) + " TL";
+        document.getElementById("errGeneralDiff").textContent =
+          formatKurusTL(state.generalDiffKurus) + " TL";
+
+        const tableWrap = document.getElementById("errorTableWrap");
+        const tbody = document.getElementById("errorTableBody");
+        const limitNote = document.getElementById("errorLimitNote");
+        tbody.innerHTML = "";
+
+        if (state.errorVouchers.length > 0) {
+          tableWrap.style.display = "block";
+          const visibleList = state.errorVouchers.slice(0, MAX_VISIBLE_ERRORS);
+          for (const item of visibleList) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${escapeHtml(item.fisNo)}</strong></td>
+              <td>${escapeHtml(item.tarih)}</td>
+              <td class="num">${formatKurusTL(item.borcKurus)}</td>
+              <td class="num">${formatKurusTL(item.alacakKurus)}</td>
+              <td class="num">${formatKurusTL(item.diffKurus)}</td>
+              <td><span class="err-type-badge">${escapeHtml(item.status)}</span></td>
+            `;
+            tbody.appendChild(tr);
+          }
+
+          if (state.errorVouchers.length > MAX_VISIBLE_ERRORS) {
+            limitNote.innerHTML =
+              `Ekranda ilk <strong>${MAX_VISIBLE_ERRORS}</strong> hatalı yevmiye kaydı gösterilmektedir. Tüm <strong>${formatInt(state.errorVouchers.length)}</strong> hatalı kaydın eksiksiz listesi için <strong>"Hata Raporunu İndir"</strong> butonunu kullanınız.`;
+          } else {
+            limitNote.innerHTML =
+              `Tespit edilen tüm hatalı yevmiye kayıtları yukarıda listelenmiştir. Dilerseniz <strong>"Hata Raporunu İndir"</strong> butonu ile rapor dosyasını bilgisayarınıza kaydedebilirsiniz.`;
+          }
+        } else {
+          tableWrap.style.display = "none";
+          const notes = [];
+          if (state.badCharDetected) {
+            notes.push("Dosya içerisinde bozuk Türkçe karakterler tespit edildi.");
+          }
+          if (state.virgulAyracUyarisi) {
+            notes.push("Kaynak dosya virgül (,) ayraçlı olduğu için tutar virgülleri sütun yapısını etkileyebilir.");
+          }
+          if (state.generalDiffKurus !== 0n) {
+            notes.push("Genel mizan Borç ve Alacak toplamları arasında fark bulunmaktadır.");
+          }
+          limitNote.textContent = notes.join(" ");
+        }
+
+        const btnErr = document.getElementById("btnDownloadErrorReport");
+        btnErr.textContent = `Hata Raporunu İndir (hatalar_${state.baseName}.txt)`;
+
+        switchScreen("screen-error");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function triggerDownload(contentParts, fileName, mimeType) {
+        const blob = new Blob(contentParts, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportCsv(mode) {
+        if (!appState) return;
+
+        let targetDelim = appState.schema.delimChar;
+        let stripQuotes = true;
+        let suffix = "";
+
+        if (mode === "recommended") {
+          targetDelim = ";";
+          stripQuotes = true;
+          suffix = "_bkmybs_standart";
+        } else if (mode === "source") {
+          targetDelim = appState.schema.delimChar;
+          stripQuotes = false;
+          suffix = "";
+        } else if (mode === "pipe") {
+          targetDelim = "|";
+          stripQuotes = true;
+          suffix = "_dikey_tirnaksiz";
+        } else if (mode === "tab") {
+          targetDelim = "\t";
+          stripQuotes = true;
+          suffix = "_tab_tirnaksiz";
+        } else if (mode === "noquote") {
+          targetDelim = appState.schema.delimChar === "," ? ";" : appState.schema.delimChar;
+          stripQuotes = true;
+          suffix = "_tirnaksiz";
+        }
+
+        const lines = [];
+        const formatRow = (cells) => {
+          if (!stripQuotes) {
+            return cells.join(targetDelim);
+          }
+          const out = new Array(cells.length);
+          for (let i = 0; i < cells.length; i++) {
+            let val = removeExcessQuotes(cells[i]);
+            if (val.indexOf(targetDelim) !== -1) {
+              val = val.split(targetDelim).join(" ");
+            }
+            out[i] = val;
+          }
+          return out.join(targetDelim);
+        };
+
+        if (appState.headerCells) {
+          lines.push(formatRow(appState.headerCells));
+        }
+        for (let r = 0; r < appState.processedRows.length; r++) {
+          lines.push(formatRow(appState.processedRows[r]));
+        }
+
+        const payload = lines.join(appState.lineEnding) + appState.lineEnding;
+        const parts = appState.hasBom ? ["\uFEFF", payload] : [payload];
+        const outFileName = `duzeltilmis_${appState.baseName}${suffix}.csv`;
+
+        triggerDownload(parts, outFileName, "text/csv;charset=utf-8");
+        showToast(`${outFileName} dosyası indirildi.`);
+      }
+
+      function downloadErrorReport() {
+        if (!appState) return;
+        const now = new Date();
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const stamp =
+          `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()} ` +
+          `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+
+        const netErrDiff = appState.errorBorcTotal - appState.errorAlacakTotal;
+        const out = [];
+        out.push("==================================================================================================");
+        out.push("BKMYBS CSV MİZAN YEVMİYE BAZLI HATA VE DENKLİK RAPORU (v2.0)");
+        out.push("==================================================================================================");
+        out.push(`Rapor Tarihi          : ${stamp}`);
+        out.push(`Kaynak Dosya          : ${appState.fileName} (${appState.fileSizeLabel})`);
+        out.push(`Taranan Veri / Fiş    : ${formatInt(appState.processedRows.length)} satır / ${formatInt(appState.totalVouchers)} fiş`);
+        out.push(`Hatalı Fiş Adedi      : ${formatInt(appState.errorVouchers.length)} adet`);
+        out.push(`Hatalı Fiş Borç Top.  : ${formatKurusTL(appState.errorBorcTotal)} TL`);
+        out.push(`Hatalı Fiş Alacak Top.: ${formatKurusTL(appState.errorAlacakTotal)} TL`);
+        out.push(`Hatalı Fiş Net Fark   : ${formatKurusTL(netErrDiff)} TL`);
+        out.push(`Genel Mizan Farkı     : ${formatKurusTL(appState.generalDiffKurus)} TL`);
+        out.push("==================================================================================================");
+        out.push("");
+        out.push("AÇIKLAMA:");
+        out.push("Aşağıda listelenen yevmiye kayıtlarında tutar denkliği veya tarih geçerliliği uyumsuzluğu");
+        out.push("bulunmaktadır. İlgili fişleri muhasebe yazılımınız üzerinden kontrol edip düzelttikten");
+        out.push("sonra yeniden CSV dökümü alınız.");
+        out.push("");
+
+        if (appState.errorVouchers.length > 0) {
+          out.push(`YEVMİYE BAZLI HATA LİSTESİ (${formatInt(appState.errorVouchers.length)} adet fiş)`);
+          out.push("--------------------------------------------------------------------------------------------------");
+          out.push(
+            "Yevmiye No".padEnd(14) + " | " +
+            "Tarih".padEnd(12) + " | " +
+            "Borç (TL)".padStart(18) + " | " +
+            "Alacak (TL)".padStart(18) + " | " +
+            "Fark (TL)".padStart(16) + " | " +
+            "Tespit Edilen Durum"
+          );
+          out.push("--------------------------------------------------------------------------------------------------");
+
+          for (const hf of appState.errorVouchers) {
+            out.push(
+              String(hf.fisNo).padEnd(14) + " | " +
+              String(hf.tarih).padEnd(12) + " | " +
+              formatKurusTL(hf.borcKurus).padStart(18) + " | " +
+              formatKurusTL(hf.alacakKurus).padStart(18) + " | " +
+              formatKurusTL(hf.diffKurus).padStart(16) + " | " +
+              hf.status
+            );
+          }
+          out.push("");
+        }
+
+        if (appState.badCharDetected) {
+          out.push("- Dosya içeriğinde karakter kodlaması bozulmuş Türkçe karakterler tespit edilmiştir.");
+        }
+        if (appState.virgulAyracUyarisi) {
+          out.push("- Kaynak dosya virgül (,) ayraçlı olduğu için ondalık virgül içeren tutarlar sütun düzenini etkileyebilir.");
+        }
+
+        const reportText = out.join("\r\n") + "\r\n";
+        const reportName = `hatalar_${appState.baseName}.txt`;
+        triggerDownload(["\uFEFF", reportText], reportName, "text/plain;charset=utf-8");
+        showToast(`${reportName} dosyası indirildi.`);
+      }
+
+      function resetToStart() {
+        appState = null;
+        document.getElementById("hiddenFileInput").value = "";
+        switchScreen("screen-start");
+      }
+
+      // Olay Dinleyicileri
+      const btnSelectFile = document.getElementById("btnSelectFile");
+      const hiddenFileInput = document.getElementById("hiddenFileInput");
+      const dropZone = document.getElementById("dropZone");
+
+      btnSelectFile.addEventListener("click", () => hiddenFileInput.click());
+      hiddenFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          processCsvFile(e.target.files[0]);
+        }
+      });
+
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          processCsvFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      document.getElementById("btnRejectReset").addEventListener("click", resetToStart);
+      document.getElementById("btnSuccessReset").addEventListener("click", resetToStart);
+      document.getElementById("btnErrorReset").addEventListener("click", resetToStart);
+
+      document.getElementById("btnExportRecommended").addEventListener("click", () => exportCsv("recommended"));
+      document.getElementById("btnExportSource").addEventListener("click", () => exportCsv("source"));
+      document.getElementById("btnExportPipe").addEventListener("click", () => exportCsv("pipe"));
+      document.getElementById("btnExportTab").addEventListener("click", () => exportCsv("tab"));
+      document.getElementById("btnExportNoQuote").addEventListener("click", () => exportCsv("noquote"));
+
+      document.getElementById("btnDownloadErrorReport").addEventListener("click", downloadErrorReport);
+    })();
+  </script>
+</body>
+</html>
